@@ -1,27 +1,27 @@
 import base64
 
 
-def parse_string(string, separators, target_type):
+def parse_string(string, separators, converter=None):
     r"""
-    Parse a string (split by separators and convert to the given type).
+    Split a string by separators (recursively) and convert each substring using the given converter (if provided).
 
-    The string will be split by the given separators. The amount of separators will determine the dimension of the list.
-    For example, if separators = ("\\n", ","), the content will be split by newline and each resulting substring will be
+    The string will be split by the given separators. The amount of separators will determine the dimension of the resulting list.
+    For example, if separators = ("\\n", ","), the string will be split by newline and each resulting substring will be
     split by comma, forming a two-dimensional list.
-    The substrings will then be converted to the given type and returned.
+    The substrings will then be converted using the given converter and returned.
     The function can handle any number of separators/dimensions, but since recursive typing is not widely supported,
-    the type hinting is limited to five dimensions.
+    its type hinting is limited to five dimensions.
 
     :param string: The string to parse.
-    :param separators: The separators to split the content by.
-    :param target_type: The type to convert the content to.
+    :param separators: The separators to split the string by.
+    :param converter: A callable that converts each split string.
     :return: The result of the parsing and conversion.
     """
     processed_data = string
 
     if not separators:
-        if target_type != str:
-            processed_data = target_type(processed_data)
+        if converter is not None:
+            processed_data = converter(processed_data)
         return processed_data
 
     if separators[0] == "":
@@ -29,33 +29,33 @@ def parse_string(string, separators, target_type):
     else:
         processed_data = processed_data.split(separators[0])
 
-    return [parse_string(substr, separators=separators[1:], target_type=target_type) for substr in processed_data]
+    return [
+        parse_string(substr, separators=separators[1:], converter=converter)
+        for substr in processed_data
+    ]
 
 
-def parse_file_content(filepath, separators, target_type):
+def parse_file_content(filepath, separators, converter=None):
     r"""
-    Read file content and parse it (split by separators and convert to the given type).
+    Read file content, split it by separators (recursively) and convert each substring using the given converter (if provided).
 
-    The string will be read from the file with the given filename.
-    The string will be split by the given separators. The amount of separators will determine the dimension of the list.
-    For example, if separators = ("\\n", ","), the content will be split by newline and each resulting substring will be
+    The string will be read from the file at the given filepath.
+    The string will be split by the given separators. The amount of separators will determine the dimension of the resulting list.
+    For example, if separators = ("\\n", ","), the string will be split by newline and each resulting substring will be
     split by comma, forming a two-dimensional list.
-    The substrings will then be converted to the given type and returned.
+    The substrings will then be converted using the given converter and returned.
     The function can handle any number of separators/dimensions, but since recursive typing is not widely supported,
-    the type hinting is limited to five dimensions.
+    its type hinting is limited to five dimensions.
 
-    :param filename: The name of the file to read the content from.
-    :param separators: The separators to split the content by.
-    :param target_type: The type to convert the content to.
+    :param filepath: The path to the file to read.
+    :param separators: The separators to split the string by.
+    :param converter: A callable that converts each split string.
     :return: The result of the parsing and conversion.
     """
-    if target_type is None:
-        target_type = str
-
     with open(filepath) as file:
         file_content = file.read()
 
-    return parse_string(file_content, separators, target_type)
+    return parse_string(file_content, separators, converter)
 
 
 def b64encode(text, times_to_encode=1):

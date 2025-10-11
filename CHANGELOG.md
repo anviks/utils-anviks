@@ -10,12 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `parse_file_content` now also accepts `pathlib.Path` object as the filepath
+(only type hinting and parameter names were changed).
+- `parse_file_content` and `parse_string` now take a callable converter instead of a target type
+to allow for more flexible use cases (only type hinting and parameter names were changed).
 
 
 ## [2.1.2] - 2025-06-22
 
 ### Fixed
-- Release is now built for all primary operating systems
+- Release is now built for all primary operating systems.
 
 
 ## [2.1.1] - 2025-06-22
