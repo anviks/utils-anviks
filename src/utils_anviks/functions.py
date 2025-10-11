@@ -32,7 +32,7 @@ def parse_string(string, separators, target_type):
     return [parse_string(substr, separators=separators[1:], target_type=target_type) for substr in processed_data]
 
 
-def parse_file_content(filename, separators, target_type):
+def parse_file_content(filepath, separators, target_type):
     r"""
     Read file content and parse it (split by separators and convert to the given type).
 
@@ -52,7 +52,7 @@ def parse_file_content(filename, separators, target_type):
     if target_type is None:
         target_type = str
 
-    with open(filename) as file:
+    with open(filepath) as file:
         file_content = file.read()
 
     return parse_string(file_content, separators, target_type)
