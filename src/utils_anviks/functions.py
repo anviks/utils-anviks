@@ -1,4 +1,5 @@
 import base64
+import re
 
 
 def parse_string(string, separators, converter=None):
@@ -26,8 +27,12 @@ def parse_string(string, separators, converter=None):
 
     if separators[0] == "":
         processed_data = list(processed_data)
-    else:
+    elif isinstance(separators[0], str):
         processed_data = processed_data.split(separators[0])
+    elif isinstance(separators[0], re.Pattern):
+        processed_data = separators[0].split(processed_data)
+    else:
+        raise TypeError("Separators must be of type str or re.Pattern")
 
     return [
         parse_string(substr, separators=separators[1:], converter=converter)

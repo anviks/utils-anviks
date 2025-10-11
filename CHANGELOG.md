@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `parse_file_content` and `parse_string` now support `re.Pattern` objects as separators.
+
 ### Changed
 - `parse_file_content` now also accepts `pathlib.Path` object as the filepath
 (only type hinting and parameter names were changed).
