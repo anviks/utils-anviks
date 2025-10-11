@@ -13,7 +13,6 @@ Useful decorators and functions for everyday Python programming.
 - `parse_file_content` same as `parse_string`, but parses file content instead of a string.
 - `b64encode` encodes a string to a base64 string a specified number of times.
 - `b64decode` decodes a base64 string a specified number of times.
-- `dict_to_object` converts a dictionary to an object, based on given type argument.
 - `tm_snapshot_to_string` builds a readable string from the given `tracemalloc` snapshot.
 
 ### Classes:
@@ -32,7 +31,7 @@ pip install utils-anviks
 import time
 import tracemalloc
 from utils_anviks import stopwatch, catch, enforce_types, parse_string, parse_file_content, b64encode, b64decode, \
-    dict_to_object, tm_snapshot_to_string, CaptureMalloc, Grid, Cell
+    tm_snapshot_to_string, CaptureMalloc, Grid, Cell
 
 
 @stopwatch
@@ -59,12 +58,6 @@ print(parse_file_content('file.txt', ('\n', ','), int))  # Same as above, but re
 
 print(b64encode('string', 3))  # 'WXpOU2VXRlhOVzQ9'
 print(b64decode('WXpOU2VXRlhOVzQ9', 3))  # 'string'
-
-class Foo:
-    a: int
-    b: str
-    
-print(dict_to_object({'a': 1, 'b': 'string'}, Foo))  # Foo(a=1, b='string')
 
 tracemalloc.start()
 arr1 = [i for i in range(100_000)]  # Arbitrarily chosen memory allocation

@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `parse_file_content` and `parse_string` now take a callable converter instead of a target type
 to allow for more flexible use cases (only type hinting and parameter names were changed).
 
+### Removed
+- Removed `dict_to_object` function as it has been extracted to its own package: [objectify](https://pypi.org/project/objectify/).
+
 
 ## [2.1.2] - 2025-06-22
 
