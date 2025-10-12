@@ -4,8 +4,6 @@ from typing import Literal
 class Cell:
     """Represents a location in a 2-dimensional grid."""
 
-    __slots__ = ('row', 'column')
-
     def __init__(self, row: int, column: int): ...
 
     @property
