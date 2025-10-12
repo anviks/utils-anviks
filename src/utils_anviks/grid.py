@@ -4,7 +4,7 @@ from typing import (
     Generator,
     Generic,
     Literal,
-    Sequence,
+    TypeAlias,
     TypeVar,
     TypeGuard,
 )
@@ -13,11 +13,13 @@ from .cell import Cell
 
 T = TypeVar("T")
 R = TypeVar("R")
+CoordSequence: TypeAlias = tuple[int, int] | list[int]
+Index2D: TypeAlias = CoordSequence | Cell
 
 
-def is_coord_sequence(obj: Any) -> TypeGuard[Sequence[int]]:
+def is_coord_sequence(obj: Any) -> TypeGuard[CoordSequence]:
     return (
-        isinstance(obj, Sequence)
+        isinstance(obj, tuple | list)
         and len(obj) == 2
         and isinstance(obj[0], int)
         and isinstance(obj[1], int)
@@ -107,19 +109,19 @@ class Grid(Generic[T]):
             s += column_sep.join(map(str, row)) + row_sep
         return s
 
-    def get(self, cell: Sequence[int] | Cell, default: T = None) -> T:
+    def get(self, cell: Index2D, default: T = None) -> T:
         if cell in self:
             return self[cell]
         return default
 
-    def __getitem__(self, key: Sequence[int] | Cell) -> T:
+    def __getitem__(self, key: Index2D) -> T:
         if is_coord_sequence(key):
             return self.grid[key[0]][key[1]]
         if isinstance(key, Cell):
             return self.grid[key.row][key.column]
         raise TypeError(f"Invalid index type: {type(key).__name__}")
 
-    def __setitem__(self, key: Sequence[int] | Cell, value: T):
+    def __setitem__(self, key: Index2D, value: T):
         if is_coord_sequence(key):
             self.grid[key[0]][key[1]] = value
         elif isinstance(key, Cell):
@@ -127,13 +129,14 @@ class Grid(Generic[T]):
         else:
             raise TypeError(f"Invalid index type: {type(key).__name__}")
 
-    def __contains__(self, item: Sequence[int] | Cell) -> bool:
+    def __contains__(self, item: Index2D) -> bool:
         if is_coord_sequence(item):
             item1, item2 = item
         elif isinstance(item, Cell):
             item1, item2 = item.row, item.column
         else:
             raise TypeError(f"Invalid index type: {type(item)}")
+
         return 0 <= item1 < self.height and 0 <= item2 < self.width
 
     def __iter__(self):
