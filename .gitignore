@@ -1,6 +1,7 @@
 src/utils_anviks/upcoming_features
 commands.md
 .idea/
+.vscode/
 tests/*
 !tests/__init__.py
 !tests/conftest.py
