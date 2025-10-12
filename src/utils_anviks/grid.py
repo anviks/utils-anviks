@@ -1,27 +1,31 @@
-from typing import Any, Callable, Generator, Generic, Literal, Protocol, Sequence, TypeVar, TypeGuard
+from typing import (
+    Any,
+    Callable,
+    Generator,
+    Generic,
+    Literal,
+    Sequence,
+    TypeVar,
+    TypeGuard,
+)
 
 from .cell import Cell
 
-
-class Add(Protocol):
-    def __add__(self, other: Any) -> Any: ...
-
-
-class AddMul(Add, Protocol):
-    def __mul__(self, other: Any) -> Any: ...
-
-
-T = TypeVar('T')
-R = TypeVar('R')
-Addable = TypeVar('Addable', bound=Add)
+T = TypeVar("T")
+R = TypeVar("R")
 
 
 def is_coord_sequence(obj: Any) -> TypeGuard[Sequence[int]]:
-    return isinstance(obj, Sequence) and len(obj) == 2 and isinstance(obj[0], int) and isinstance(obj[1], int)
+    return (
+        isinstance(obj, Sequence)
+        and len(obj) == 2
+        and isinstance(obj[0], int)
+        and isinstance(obj[1], int)
+    )
 
 
 class Grid(Generic[T]):
-    __slots__ = ('grid',)
+    __slots__ = ("grid",)
 
     def __init__(self, grid: list[list[T]]):
         self.grid = grid
@@ -60,8 +64,14 @@ class Grid(Generic[T]):
     def neighbours(self, cell: Cell, neighbour_type: Literal['cardinal', 'diagonal', 'all']) -> Generator[Cell, Any, None]:
         return (nb for nb in cell.neighbours(neighbour_type) if nb in self)
 
-    def neighbour_directions(self, cell: Cell, neighbour_type: Literal['cardinal', 'diagonal', 'all']) -> Generator[tuple[int, int], Any, None]:
-        return (direction for direction in cell.neighbour_directions(neighbour_type) if cell + direction in self)
+    def neighbour_directions(
+        self, cell: Cell, neighbour_type: Literal["cardinal", "diagonal", "all"]
+    ) -> Generator[tuple[int, int], Any, None]:
+        return (
+            direction
+            for direction in cell.neighbour_directions(neighbour_type)
+            if cell + direction in self
+        )
 
     def copy(self) -> 'Grid':
         return Grid([row[:] for row in self.grid])
@@ -152,10 +162,6 @@ class Grid(Generic[T]):
         return self.grid == other.grid
 
     @staticmethod
-    def arange(rows: int, columns: int, start: T, step: T) -> 'Grid[T]':
-        return Grid([[start + step * (i * columns + j) for j in range(columns)] for i in range(rows)])
-
-    @staticmethod
     def fill(rows: int, columns: int, value: T) -> 'Grid[T]':
         return Grid([[value] * columns for _ in range(rows)])
 
@@ -166,48 +172,3 @@ class Grid(Generic[T]):
     @staticmethod
     def from_function(rows: int, cols: int, func: Callable[[int, int], T]) -> 'Grid[T]':
         return Grid([[func(i, j) for j in range(cols)] for i in range(rows)])
-
-    @staticmethod
-    def gradient(
-            rows: int,
-            cols: int,
-            start: T,
-            end: T,
-            direction: Literal['horizontal', 'vertical', 'diagonal']
-    ) -> 'Grid[T]':
-        diff = end - start
-
-        if direction == 'horizontal':
-            func = lambda i, j: start + diff * j / (cols - 1)
-        elif direction == 'vertical':
-            func = lambda i, j: start + diff * i / (rows - 1)
-        elif direction == 'diagonal':
-            func = lambda i, j: start + diff * (i + j) / (rows + cols - 2)
-        else:
-            raise ValueError(f'Invalid direction: {direction}')
-
-        return Grid.from_function(rows, cols, func)
-
-    @staticmethod
-    def gradient_by_step(
-            rows: int,
-            cols: int,
-            start: Addable,
-            step: AddMul,
-            direction: Literal['horizontal', 'vertical', 'diagonal']
-    ) -> 'Grid[Addable]':
-        if isinstance(start, str):
-            add = lambda x, y: chr(ord(x) + y)
-        else:
-            add = lambda x, y: x + y
-
-        if direction == 'horizontal':
-            func = lambda i, j: add(start, step * j)
-        elif direction == 'vertical':
-            func = lambda i, j: add(start, step * i)
-        elif direction == 'diagonal':
-            func = lambda i, j: add(start, step * (i + j))
-        else:
-            raise ValueError(f'Invalid direction: {direction}')
-
-        return Grid.from_function(rows, cols, func)

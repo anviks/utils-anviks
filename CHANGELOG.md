@@ -19,6 +19,7 @@ to allow for more flexible use cases (only type hinting and parameter names were
 
 ### Removed
 - Removed `dict_to_object` function as it has been extracted to its own package: [objectify](https://pypi.org/project/objectify/).
+- Removed `Grid.arange`, `Grid.gradient`, and `Grid.gradient_by_step` methods as they had no practical use cases.
 
 
 ## [2.1.2] - 2025-06-22
