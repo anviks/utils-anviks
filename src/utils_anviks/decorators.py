@@ -1,4 +1,5 @@
 """Utility decorators for Python."""
+
 import inspect
 import time
 import typing
@@ -124,7 +125,7 @@ def enforce_types(func):
         if not isinstance(value, expected_type):
             if typing.get_origin(expected_type) is typing.Union:
                 exp_types = tuple(t.__name__ for t in expected_type.__args__)
-                expected_type = ', '.join(exp_types[:-1]) + " or " + exp_types[-1]
+                expected_type = ", ".join(exp_types[:-1]) + " or " + exp_types[-1]
             else:
                 expected_type = expected_type.__name__
             actual_type = type(value).__name__
@@ -133,6 +134,8 @@ def enforce_types(func):
 
             if parameter_name is None:
                 raise TypeError(err_message.format(expected_type, value, actual_type))
-            raise TypeError(err_message.format(parameter_name, expected_type, value, actual_type))
+            raise TypeError(
+                err_message.format(parameter_name, expected_type, value, actual_type)
+            )
 
     return wrapper

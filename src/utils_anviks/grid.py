@@ -47,21 +47,28 @@ class Grid(Generic[T]):
         return [list(col) for col in zip(*self.grid)]
 
     def find(self, value: T) -> Generator[Cell, Any, None]:
-        return (Cell(i, j) for i in range(self.height) for j in range(self.width) if self.grid[i][j] == value)
+        return (
+            Cell(i, j)
+            for i in range(self.height)
+            for j in range(self.width)
+            if self.grid[i][j] == value
+        )
 
     def find_first(self, value: T) -> Cell | None:
         return next(self.find(value), None)
 
-    def transpose(self) -> 'Grid[T]':
+    def transpose(self) -> "Grid[T]":
         return Grid([list(col) for col in zip(*self.grid)])
 
-    def rotate_clockwise(self) -> 'Grid[T]':
+    def rotate_clockwise(self) -> "Grid[T]":
         return Grid([list(col) for col in zip(*self.grid[::-1])])
 
-    def rotate_counter_clockwise(self) -> 'Grid[T]':
+    def rotate_counter_clockwise(self) -> "Grid[T]":
         return Grid([list(col) for col in zip(*self.grid)][::-1])
 
-    def neighbours(self, cell: Cell, neighbour_type: Literal['cardinal', 'diagonal', 'all']) -> Generator[Cell, Any, None]:
+    def neighbours(
+        self, cell: Cell, neighbour_type: Literal["cardinal", "diagonal", "all"]
+    ) -> Generator[Cell, Any, None]:
         return (nb for nb in cell.neighbours(neighbour_type) if nb in self)
 
     def neighbour_directions(
@@ -73,7 +80,7 @@ class Grid(Generic[T]):
             if cell + direction in self
         )
 
-    def copy(self) -> 'Grid':
+    def copy(self) -> "Grid":
         return Grid([row[:] for row in self.grid])
 
     def items(self) -> Generator[tuple[Cell, T], Any, None]:
@@ -81,7 +88,7 @@ class Grid(Generic[T]):
             for j in range(self.width):
                 yield Cell(i, j), self.grid[i][j]
 
-    def map(self, func: Callable[[Cell, T], R]) -> 'Grid[R]':
+    def map(self, func: Callable[[Cell, T], R]) -> "Grid[R]":
         new_grid = Grid.fill(self.height, self.width, None)
 
         for i in range(self.height):
@@ -94,8 +101,8 @@ class Grid(Generic[T]):
         for cell, value in self.items():
             func(cell, value)
 
-    def join_to_str(self, column_sep: str = '', row_sep: str = '\n') -> str:
-        s = ''
+    def join_to_str(self, column_sep: str = "", row_sep: str = "\n") -> str:
+        s = ""
         for row in self.grid:
             s += column_sep.join(map(str, row)) + row_sep
         return s
@@ -112,7 +119,7 @@ class Grid(Generic[T]):
             return self.grid[cell[0]][cell[1]]
         if isinstance(cell, Cell):
             return self.grid[cell.row][cell.column]
-        raise TypeError(f'Invalid index type: {type(cell)}')
+        raise TypeError(f"Invalid index type: {type(cell)}")
 
     def __setitem__(self, key: Cell | Sequence[int | Sequence[int] | Cell], value: T):
         if is_coord_sequence(key):
@@ -129,16 +136,24 @@ class Grid(Generic[T]):
                 for cell in key:
                     self.grid[cell.row][cell.column] = value
             else:
-                raise TypeError(f'Invalid index type: {type(key[0])}')
+                raise TypeError(f"Invalid index type: {type(key[0])}")
         elif isinstance(key, slice):
             if isinstance(key.start, Cell) and isinstance(key.stop, Cell):
-                for i in range(min(key.start.row, key.stop.row), max(key.start.row, key.stop.row) + 1):
-                    for j in range(min(key.start.column, key.stop.column), max(key.start.column, key.stop.column) + 1):
+                for i in range(
+                    min(key.start.row, key.stop.row),
+                    max(key.start.row, key.stop.row) + 1,
+                ):
+                    for j in range(
+                        min(key.start.column, key.stop.column),
+                        max(key.start.column, key.stop.column) + 1,
+                    ):
                         self.grid[i][j] = value
             else:
-                raise TypeError(f'Invalid index type, both start and stop must be Cell instances: {type(key.start)}, {type(key.stop)}')
+                raise TypeError(
+                    f"Invalid index type, both start and stop must be Cell instances: {type(key.start)}, {type(key.stop)}"
+                )
         else:
-            raise TypeError(f'Invalid index type: {type(key)}')
+            raise TypeError(f"Invalid index type: {type(key)}")
 
     def __contains__(self, item: Sequence[int] | Cell) -> bool:
         if is_coord_sequence(item):
@@ -146,29 +161,31 @@ class Grid(Generic[T]):
         elif isinstance(item, Cell):
             item1, item2 = item.row, item.column
         else:
-            raise TypeError(f'Invalid index type: {type(item)}')
+            raise TypeError(f"Invalid index type: {type(item)}")
         return 0 <= item1 < self.height and 0 <= item2 < self.width
 
     def __iter__(self):
         return (cell for row in self.grid for cell in row)
 
     def __repr__(self):
-        s = 'Grid(\n'
+        s = "Grid(\n"
         for row in self.grid:
-            s += f'    {row},\n'
-        return s + ')'
+            s += f"    {row},\n"
+        return s + ")"
 
     def __eq__(self, other):
         return self.grid == other.grid
 
     @staticmethod
-    def fill(rows: int, columns: int, value: T) -> 'Grid[T]':
+    def fill(rows: int, columns: int, value: T) -> "Grid[T]":
         return Grid([[value] * columns for _ in range(rows)])
 
     @staticmethod
-    def checkered(rows: int, columns: int, values: tuple[T, T]) -> 'Grid[T]':
-        return Grid([[values[(i + j) % 2] for j in range(columns)] for i in range(rows)])
+    def checkered(rows: int, columns: int, values: tuple[T, T]) -> "Grid[T]":
+        return Grid(
+            [[values[(i + j) % 2] for j in range(columns)] for i in range(rows)]
+        )
 
     @staticmethod
-    def from_function(rows: int, cols: int, func: Callable[[int, int], T]) -> 'Grid[T]':
+    def from_function(rows: int, cols: int, func: Callable[[int, int], T]) -> "Grid[T]":
         return Grid([[func(i, j) for j in range(cols)] for i in range(rows)])

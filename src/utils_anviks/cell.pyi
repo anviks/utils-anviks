@@ -1,11 +1,9 @@
 from typing import Literal
 
-
 class Cell:
     """Represents a location in a 2-dimensional grid."""
 
     def __init__(self, row: int, column: int): ...
-
     @property
     def row(self) -> int:
         """Get the row coordinate of this cell."""
@@ -36,7 +34,9 @@ class Cell:
         """Get the cell to the right of this cell."""
         ...
 
-    def neighbours(self, neighbour_type: Literal['cardinal', 'diagonal', 'all'], /) -> tuple[Cell, ...]:
+    def neighbours(
+        self, neighbour_type: Literal["cardinal", "diagonal", "all"], /
+    ) -> tuple[Cell, ...]:
         """
         Get the neighbours of this cell.
 
@@ -50,7 +50,9 @@ class Cell:
         """
         ...
 
-    def is_neighbour(self, other: Cell, neighbour_type: Literal['cardinal', 'diagonal', 'all'], /) -> bool:
+    def is_neighbour(
+        self, other: Cell, neighbour_type: Literal["cardinal", "diagonal", "all"], /
+    ) -> bool:
         """
         Check if the other cell is a neighbour of this cell.
 
@@ -65,7 +67,7 @@ class Cell:
         """
         ...
 
-    def manhattan_distance(self, other: 'Cell', /) -> int:
+    def manhattan_distance(self, other: Cell, /) -> int:
         """
         Return the Manhattan distance between two cells.
 
@@ -86,7 +88,7 @@ class Cell:
         """
         ...
 
-    def euclidean_distance(self, other: 'Cell', /) -> float:
+    def euclidean_distance(self, other: Cell, /) -> float:
         """
         Return the Euclidean distance between two cells.
 
@@ -106,7 +108,7 @@ class Cell:
         """
         ...
 
-    def chebyshev_distance(self, other: 'Cell', /) -> int:
+    def chebyshev_distance(self, other: Cell, /) -> int:
         """
         Return the Chebyshev distance between two cells.
 
@@ -128,7 +130,9 @@ class Cell:
         ...
 
     @staticmethod
-    def neighbour_directions(neighbour_type: Literal['cardinal', 'diagonal', 'all'], /) -> tuple[tuple[int, int], ...]:
+    def neighbour_directions(
+        neighbour_type: Literal["cardinal", "diagonal", "all"], /
+    ) -> tuple[tuple[int, int], ...]:
         """
         Get the directions of the neighbours of this cell.
 
@@ -143,21 +147,12 @@ class Cell:
         ...
 
     def __add__(self, other: Cell | tuple[int, int] | complex): ...
-
     def __radd__(self, other: Cell | tuple[int, int] | complex): ...
-
     def __sub__(self, other: Cell | tuple[int, int] | complex): ...
-
     def __rsub__(self, other: Cell | tuple[int, int] | complex): ...
-
     def __eq__(self, other): ...
-
     def __ne__(self, other): ...
-
     def __complex__(self): ...
-
     def __iter__(self): ...
-
     def __hash__(self): ...
-
     def __repr__(self): ...
