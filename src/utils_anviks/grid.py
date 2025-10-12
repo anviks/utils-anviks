@@ -19,7 +19,7 @@ Index2D: TypeAlias = CoordSequence | Cell
 
 def is_coord_sequence(obj: Any) -> TypeGuard[CoordSequence]:
     return (
-        isinstance(obj, tuple | list)
+        isinstance(obj, (tuple, list))
         and len(obj) == 2
         and isinstance(obj[0], int)
         and isinstance(obj[1], int)
@@ -104,10 +104,7 @@ class Grid(Generic[T]):
             func(cell, value)
 
     def join_to_str(self, column_sep: str = "", row_sep: str = "\n") -> str:
-        s = ""
-        for row in self.grid:
-            s += column_sep.join(map(str, row)) + row_sep
-        return s
+        return row_sep.join(column_sep.join(map(str, row)) for row in self.grid)
 
     def get(self, cell: Index2D, default: T = None) -> T:
         if cell in self:
@@ -149,7 +146,7 @@ class Grid(Generic[T]):
         return s + ")"
 
     def __eq__(self, other):
-        return self.grid == other.grid
+        return isinstance(other, Grid) and self.grid == other.grid
 
     @staticmethod
     def fill(rows: int, columns: int, value: T) -> "Grid[T]":
