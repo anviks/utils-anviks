@@ -9,7 +9,7 @@ Useful decorators and functions for everyday Python programming.
 - `@enforce_types` checks types of function arguments and return value (raises TypeError if types don't match).
 
 ### Functions:
-- `parse_string` splits a string by separators and converts to the given type.
+- `parse_string` splits a string by separators and applies the provided converter to each substring.
 - `parse_file_content` same as `parse_string`, but parses file content instead of a string.
 - `b64encode` encodes a string to a base64 string a specified number of times.
 - `b64decode` decodes a base64 string a specified number of times.
@@ -79,25 +79,10 @@ print(Cell(5, 5).neighbours('cardinal'))
 print(Cell(3, 2).up.up.up.left.left)
 # Cell(row=0, column=0)
 
-print(grid := Grid.gradient_by_step(5, 5, 3, 2, 'diagonal'))
-# Grid(
-#     [3, 5, 7, 9, 11],
-#     [5, 7, 9, 11, 13],
-#     [7, 9, 11, 13, 15],
-#     [9, 11, 13, 15, 17],
-#     [11, 13, 15, 17, 19],
-# )
 print(grid := grid.map(lambda cell, value: 'X' if cell.is_neighbour(Cell(2, 3), 'all') else ' ').join_to_str())
 #      
 #   XXX
 #   X X
 #   XXX
-#      
-grid[list(grid.find('X'))] = 'O'
-print(grid.join_to_str())
-#      
-#   OOO
-#   O O
-#   OOO
 #      
 ```

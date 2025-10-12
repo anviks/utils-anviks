@@ -107,53 +107,25 @@ class Grid(Generic[T]):
             s += column_sep.join(map(str, row)) + row_sep
         return s
 
-    def get(self, cell: Sequence[int] | Cell | int, default: T = None) -> T:
+    def get(self, cell: Sequence[int] | Cell, default: T = None) -> T:
         if cell in self:
             return self[cell]
         return default
 
-    def __getitem__(self, cell: Sequence[int] | Cell | int) -> T:
-        if isinstance(cell, int):
-            return self.grid[cell]
-        if is_coord_sequence(cell):
-            return self.grid[cell[0]][cell[1]]
-        if isinstance(cell, Cell):
-            return self.grid[cell.row][cell.column]
-        raise TypeError(f"Invalid index type: {type(cell)}")
+    def __getitem__(self, key: Sequence[int] | Cell) -> T:
+        if is_coord_sequence(key):
+            return self.grid[key[0]][key[1]]
+        if isinstance(key, Cell):
+            return self.grid[key.row][key.column]
+        raise TypeError(f"Invalid index type: {type(key).__name__}")
 
-    def __setitem__(self, key: Cell | Sequence[int | Sequence[int] | Cell], value: T):
+    def __setitem__(self, key: Sequence[int] | Cell, value: T):
         if is_coord_sequence(key):
             self.grid[key[0]][key[1]] = value
         elif isinstance(key, Cell):
             self.grid[key.row][key.column] = value
-        elif isinstance(key, Sequence):
-            if len(key) == 0:
-                return
-            if is_coord_sequence(key[0]):
-                for cell in key:
-                    self.grid[cell[0]][cell[1]] = value
-            elif isinstance(key[0], Cell):
-                for cell in key:
-                    self.grid[cell.row][cell.column] = value
-            else:
-                raise TypeError(f"Invalid index type: {type(key[0])}")
-        elif isinstance(key, slice):
-            if isinstance(key.start, Cell) and isinstance(key.stop, Cell):
-                for i in range(
-                    min(key.start.row, key.stop.row),
-                    max(key.start.row, key.stop.row) + 1,
-                ):
-                    for j in range(
-                        min(key.start.column, key.stop.column),
-                        max(key.start.column, key.stop.column) + 1,
-                    ):
-                        self.grid[i][j] = value
-            else:
-                raise TypeError(
-                    f"Invalid index type, both start and stop must be Cell instances: {type(key.start)}, {type(key.stop)}"
-                )
         else:
-            raise TypeError(f"Invalid index type: {type(key)}")
+            raise TypeError(f"Invalid index type: {type(key).__name__}")
 
     def __contains__(self, item: Sequence[int] | Cell) -> bool:
         if is_coord_sequence(item):
