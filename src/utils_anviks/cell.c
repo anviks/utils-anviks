@@ -334,9 +334,15 @@ static PyObject* Cell_to_complex(const CellObject* self) {
 }
 
 static PyObject* Cell_iter(const CellObject* self) {
-    PyObject* tuple = PyTuple_Pack(2, PyLong_FromLong(self->row), PyLong_FromLong(self->column));
+    PyObject* a = PyLong_FromLong(self->row);
+    PyObject* b = PyLong_FromLong(self->column);
+    PyObject* tuple = PyTuple_Pack(2, a, b);
+    Py_XDECREF(a);
+    Py_XDECREF(b);
     if (!tuple) return NULL;
-    return PyObject_GetIter(tuple);
+    PyObject* iter = PyObject_GetIter(tuple);
+    Py_DECREF(tuple);
+    return iter;
 }
 
 /*
@@ -363,7 +369,9 @@ static PyObject* Cell_iter(const CellObject* self) {
 #endif
 
 static int hash_int(Py_uhash_t* acc, const int number) {
-    const Py_uhash_t hash = PyObject_Hash(PyLong_FromLong(number));
+    PyObject* lon = PyLong_FromLong(number);
+    const Py_uhash_t hash = PyObject_Hash(lon);
+    Py_DECREF(lon);
     if (hash == (Py_uhash_t) -1) {
         return 1;
     }

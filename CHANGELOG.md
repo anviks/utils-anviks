@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `transposed` property to `Cell` class to get a Cell object with row and column swapped.
 
+### Fixed
+- Memory leaks in `Cell_iter` (`Cell.__iter__`) and `hash_int` (used by `Cell.__hash__`) functions
+
 
 ## [3.0.0] - 2025-10-13
 
