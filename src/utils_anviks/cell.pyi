@@ -34,6 +34,11 @@ class Cell:
         """Get the cell to the right of this cell."""
         ...
 
+    @property
+    def transposed(self) -> Cell:
+        """Get the cell with row and column swapped."""
+        ...
+
     def neighbours(
         self, neighbour_type: Literal["cardinal", "diagonal", "all"], /
     ) -> tuple[Cell, ...]:
