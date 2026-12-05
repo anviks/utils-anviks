@@ -112,9 +112,7 @@ def run_tests(pytest_args: list[str]) -> None:
         "--cov-report=term-missing",
         f"--cov-report=lcov:{OUT / 'python' / 'lcov.info'}",
     ]
-    subprocess.run(
-        [str(PYTHON), "-m", "pytest", "-q", *coverage, *pytest_args], check=False
-    )
+    subprocess.run([str(PYTHON), "-m", "pytest", *coverage, *pytest_args], check=False)
 
 
 def write_report() -> None:
