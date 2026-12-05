@@ -166,3 +166,6 @@ dmypy.json
 cython_debug/
 
 .direnv/
+
+# clangd reads this
+compile_flags.txt
