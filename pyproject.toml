@@ -1,36 +1,37 @@
-[build-system]
-requires = ["setuptools>=74.1.0", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "utils_anviks"
 version = "3.0.0"
-authors = [
-    { name = "Andreas Marten Viks", email = "andreasviks0@gmail.com" },
-]
 description = "A collection of utilities (mostly for Advent of Code)"
 readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "anviks", email = "andreasviks0@gmail.com" },
+]
 requires-python = ">=3.10"
+dependencies = []
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-]
-dependencies = []
-
-[project.optional-dependencies]
-dev = ["pytest", "build", "setuptools", "wheel"]
-
-[tool.setuptools]
-ext-modules = [
-    { name = "utils_anviks.cell", sources = ["src/utils_anviks/cell.c"] }
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: C",
 ]
 
 [project.urls]
 "Homepage" = "https://github.com/anviks/utils-anviks/"
 "Issues" = "https://github.com/anviks/utils-anviks/issues"
 "Changelog" = "https://github.com/anviks/utils-anviks/blob/master/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.setuptools]
+ext-modules = [
+    { name = "utils_anviks.cell", sources = ["src/utils_anviks/cell.c"] }
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
