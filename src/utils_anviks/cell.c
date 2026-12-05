@@ -55,6 +55,7 @@ static PyObject* Cell_neighbour_directions(PyObject* cls, PyObject* args);
 // Operator methods
 static PyObject* Cell_add(PyObject* self, PyObject* other);
 static PyObject* Cell_sub(PyObject* self, PyObject* other);
+static PyObject* Cell_neg(PyObject* self);
 static PyObject* Cell_richcompare(PyObject* self, PyObject* other, int op);
 
 // Other dunder methods
@@ -66,6 +67,7 @@ static PyObject* Cell_repr(const CellObject* self);
 static PyNumberMethods Cell_as_number = {
     .nb_add = Cell_add,
     .nb_subtract = Cell_sub,
+    .nb_negative = Cell_neg,
 };
 
 static PyGetSetDef Cell_getset[] = {
@@ -324,6 +326,11 @@ static PyObject* Cell_add(PyObject* self, PyObject* other) {
 
 static PyObject* Cell_sub(PyObject* self, PyObject* other) {
     return operate(self, other, Py_nb_subtract);
+}
+
+static PyObject* Cell_neg(PyObject* self) {
+    const CellObject* cell = (CellObject*)self;
+    return create_cell(-cell->row, -cell->column);
 }
 
 static PyObject* Cell_richcompare(PyObject* self, PyObject* other, const int op) {
