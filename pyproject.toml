@@ -32,6 +32,13 @@ ext-modules = [
     { name = "utils_anviks.cell", sources = ["src/utils_anviks/cell.c"] }
 ]
 
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "src/**/*.c" },
+    { file = "src/**/*.h" },
+]
+
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
