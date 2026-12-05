@@ -3,3 +3,6 @@ BasedOnStyle: WebKit
 AllowShortIfStatementsOnASingleLine: AllIfsAndElse
 BreakBeforeBraces: Attach
 IndentCaseLabels: true
+ColumnLimit: 100
+AlignAfterOpenBracket: BlockIndent
+PenaltyReturnTypeOnItsOwnLine: 1000

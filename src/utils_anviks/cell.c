@@ -2,19 +2,20 @@
 #include <Python.h>
 #include <math.h>
 
-#define RETURN_INCREF(obj) \
-    do {                   \
-        Py_INCREF(obj);    \
-        return obj;        \
+#define RETURN_INCREF(obj)                                                                         \
+    do {                                                                                           \
+        Py_INCREF(obj);                                                                            \
+        return obj;                                                                                \
     } while (0)
 
-#define RETURN_INVALID_NEIGHBOUR                                                                  \
-    PyErr_SetString(PyExc_ValueError, "neighbour_type must be 'cardinal', 'diagonal', or 'all'"); \
+#define RETURN_INVALID_NEIGHBOUR                                                                   \
+    PyErr_SetString(PyExc_ValueError, "neighbour_type must be 'cardinal', 'diagonal', or 'all'");  \
     return NULL;
 
 static const int cardinal_offsets[4][2] = { { -1, 0 }, { 0, 1 }, { 1, 0 }, { 0, -1 } };
 static const int diagonal_offsets[4][2] = { { -1, -1 }, { -1, 1 }, { 1, 1 }, { 1, -1 } };
-static const int all_offsets[8][2] = { { -1, -1 }, { -1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 1, 0 }, { 1, -1 }, { 0, -1 } };
+static const int all_offsets[8][2]
+    = { { -1, -1 }, { -1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 1, 0 }, { 1, -1 }, { 0, -1 } };
 
 static PyObject* cardinal_dirs = NULL;
 static PyObject* diagonal_dirs = NULL;
@@ -80,12 +81,18 @@ static PyGetSetDef Cell_getset[] = {
 
 static PyMethodDef Cell_methods[] = {
     { "neighbours", (PyCFunction)Cell_neighbours, METH_O, "Get the neighbours of the cell." },
-    { "is_neighbour", (PyCFunction)Cell_is_neighbour, METH_VARARGS, "Check if the cell is a neighbour of another cell." },
-    { "manhattan_distance", (PyCFunction)Cell_manhattan_distance, METH_O, "Calculate the Manhattan distance to another cell." },
-    { "euclidean_distance", (PyCFunction)Cell_euclidean_distance, METH_O, "Calculate the Euclidean distance to another cell." },
-    { "chebyshev_distance", (PyCFunction)Cell_chebyshev_distance, METH_O, "Calculate the Chebyshev distance to another cell." },
-    { "neighbour_directions", (PyCFunction)Cell_neighbour_directions, METH_VARARGS | METH_STATIC, "Get the directions of the neighbours of the cell." },
-    { "__complex__", (PyCFunction)Cell_to_complex, METH_NOARGS, "Convert the cell to a complex number." },
+    { "is_neighbour", (PyCFunction)Cell_is_neighbour, METH_VARARGS,
+      "Check if the cell is a neighbour of another cell." },
+    { "manhattan_distance", (PyCFunction)Cell_manhattan_distance, METH_O,
+      "Calculate the Manhattan distance to another cell." },
+    { "euclidean_distance", (PyCFunction)Cell_euclidean_distance, METH_O,
+      "Calculate the Euclidean distance to another cell." },
+    { "chebyshev_distance", (PyCFunction)Cell_chebyshev_distance, METH_O,
+      "Calculate the Chebyshev distance to another cell." },
+    { "neighbour_directions", (PyCFunction)Cell_neighbour_directions, METH_VARARGS | METH_STATIC,
+      "Get the directions of the neighbours of the cell." },
+    { "__complex__", (PyCFunction)Cell_to_complex, METH_NOARGS,
+      "Convert the cell to a complex number." },
     { NULL } // Sentinel
 };
 
@@ -162,7 +169,9 @@ static PyObject* Cell_transposed(const CellObject* self, void* closure) {
     return create_cell(self->column, self->row);
 }
 
-static PyObject* create_neighbours_tuple(const CellObject* self, const int neighbor_offsets[][2], const int size) {
+static PyObject* create_neighbours_tuple(
+    const CellObject* self, const int neighbor_offsets[][2], const int size
+) {
     PyObject* neighbors_tuple = PyTuple_New(size);
     if (!neighbors_tuple) return PyErr_NoMemory();
     for (int i = 0; i < size; ++i) {
@@ -179,9 +188,12 @@ static PyObject* Cell_neighbours(const CellObject* self, PyObject* neighbour_typ
         return NULL;
     }
 
-    if (strcmp(neighbour_type_str, "cardinal") == 0) return create_neighbours_tuple(self, cardinal_offsets, 4);
-    if (strcmp(neighbour_type_str, "diagonal") == 0) return create_neighbours_tuple(self, diagonal_offsets, 4);
-    if (strcmp(neighbour_type_str, "all") == 0) return create_neighbours_tuple(self, all_offsets, 8);
+    if (strcmp(neighbour_type_str, "cardinal") == 0)
+        return create_neighbours_tuple(self, cardinal_offsets, 4);
+    if (strcmp(neighbour_type_str, "diagonal") == 0)
+        return create_neighbours_tuple(self, diagonal_offsets, 4);
+    if (strcmp(neighbour_type_str, "all") == 0)
+        return create_neighbours_tuple(self, all_offsets, 8);
 
     RETURN_INVALID_NEIGHBOUR;
 }
@@ -189,7 +201,8 @@ static PyObject* Cell_neighbours(const CellObject* self, PyObject* neighbour_typ
 static PyObject* Cell_is_neighbour(const CellObject* self, PyObject* args) {
     CellObject* other;
     char* neighbour_type;
-    if (!PyArg_ParseTuple(args, "O!s:is_neighbour", &CellType, &other, &neighbour_type)) return NULL;
+    if (!PyArg_ParseTuple(args, "O!s:is_neighbour", &CellType, &other, &neighbour_type))
+        return NULL;
 
     const int row_diff = abs(self->row - other->row);
     const int col_diff = abs(self->column - other->column);
@@ -239,7 +252,10 @@ static PyObject* Cell_neighbour_directions(PyObject* cls, PyObject* args) {
     if (!cardinal_dirs) {
         cardinal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, 0, 0, 1, 1, 0, 0, -1);
         diagonal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, -1, -1, 1, 1, 1, 1, -1);
-        all_dirs = Py_BuildValue("((ii)(ii)(ii)(ii)(ii)(ii)(ii)(ii))", -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1, 0, -1);
+        all_dirs = Py_BuildValue(
+            "((ii)(ii)(ii)(ii)(ii)(ii)(ii)(ii))", -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1, 0,
+            -1
+        );
 
         if (!cardinal_dirs || !diagonal_dirs || !all_dirs) {
             Py_XDECREF(cardinal_dirs);
@@ -271,7 +287,9 @@ static PyObject* operate(PyObject* self, PyObject* other, int operation) {
         other_row = (int)complex_value.real;
         other_col = (int)complex_value.imag;
     } else if (PyTuple_Check(other)) {
-        if (!PyArg_ParseTuple(other, "ii;expected tuple to have exactly 2 elements", &other_row, &other_col)) {
+        if (!PyArg_ParseTuple(
+                other, "ii;expected tuple to have exactly 2 elements", &other_row, &other_col
+            )) {
             return NULL;
         }
     } else if (PyObject_TypeCheck(other, &CellType)) {
@@ -348,10 +366,11 @@ static PyObject* Cell_iter(const CellObject* self) {
 
 /*
  * The following hashing code is based on the tuple hashing algorithm from CPython's source code.
- * It has been modified to suit the needs of hashing two integers (`row` and `column` in the `CellObject` struct).
- * This allows objects of type `CellObject` to produce the same hash as their equivalent tuple.
- * The original tuple hashing can be found in CPython's GitHub repository at https://github.com/python/cpython,
- * and the relevant code is located in the `Objects/tupleobject.c` file.
+ * It has been modified to suit the needs of hashing two integers (`row` and `column` in the
+ * `CellObject` struct). This allows objects of type `CellObject` to produce the same hash as their
+ * equivalent tuple. The original tuple hashing can be found in CPython's GitHub repository at
+ * https://github.com/python/cpython, and the relevant code is located in the
+ * `Objects/tupleobject.c` file.
  *
  * Permalink to the `tuple_hash` function:
  * https://github.com/python/cpython/blob/2228e92da31ca7344a163498f848973a1b356597/Objects/tupleobject.c#L318
@@ -401,7 +420,7 @@ static PyObject* Cell_repr(const CellObject* self) {
 
 // Module definition
 static PyModuleDef cellmodule = {
-    PyModuleDef_HEAD_INIT,
+    .m_base = PyModuleDef_HEAD_INIT,
     .m_name = "cell",
     .m_doc = "Module containing the Cell class.",
     .m_size = -1,
