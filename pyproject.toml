@@ -25,7 +25,10 @@ classifiers = [
 "Changelog" = "https://github.com/anviks/utils-anviks/blob/master/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "pytest-memray>=1.11.0 ; sys_platform != 'win32'",
+]
 
 [tool.setuptools]
 ext-modules = [
@@ -37,6 +40,11 @@ cache-keys = [
     { file = "pyproject.toml" },
     { file = "src/**/*.c" },
     { file = "src/**/*.h" },
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "limit_leaks(limit): fail if the test leaks more than `limit` per allocation site (pytest-memray)",
 ]
 
 [build-system]
