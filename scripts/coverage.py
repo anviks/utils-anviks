@@ -3,22 +3,20 @@
 # requires-python = ">=3.10"
 # dependencies = ["setuptools"]
 # ///
-"""Coverage for the C extension.
+"""Coverage for the whole package, C extension and Python modules alike.
 
-Builds it with gcov instrumentation, runs the tests, and writes an lcov report
-that VS Code's Coverage Gutters picks up. The instrumented .so replaces the one
-the editable install points at, so the clean build is always restored on exit.
+The C half needs a gcov-instrumented build, the Python half comes via pytest-cov.
+Both land in ./coverage as lcov files that VS Code's Coverage Gutters picks up.
+The instrumented .so replaces the one the editable install points at,
+so the clean build is always restored on exit.
 
 Usage: scripts/coverage.py [pytest args...]
 
-A path argument replaces the default ``tests/`` target; an argument starting
-with ``-`` is added to it and passed through to pytest.
+Arguments are passed to pytest unchanged. For example:
 
-    scripts/coverage.py                           whole suite
-    scripts/coverage.py tests/cell/test_leaks.py  just that file
-    scripts/coverage.py -k "hash or repr"         -k takes a boolean expression
-        whose operands are substrings of test names, so this one selects
-        test_hash and test_repr
+    scripts/coverage.py                           runs the whole suite
+    scripts/coverage.py tests/cell/test_leaks.py  runs just that file
+    scripts/coverage.py -k "hash or rep"          rust test_hash and test_repr
 """
 
 from __future__ import annotations
@@ -109,12 +107,21 @@ def build_instrumented() -> None:
 
 def run_tests(pytest_args: list[str]) -> None:
     # Not `uv run`: it would resync and clobber the instrumented .so
-    subprocess.run([str(PYTHON), "-m", "pytest", "-q", *pytest_args], check=False)
+    coverage = [
+        "--cov=utils_anviks",
+        "--cov-report=term-missing",
+        f"--cov-report=lcov:{OUT / 'python' / 'lcov.info'}",
+    ]
+    subprocess.run(
+        [str(PYTHON), "-m", "pytest", "-q", *coverage, *pytest_args], check=False
+    )
 
 
 def write_report() -> None:
     html = OUT / "html" / "index.html"
     html.parent.mkdir(parents=True, exist_ok=True)
+    c = OUT / "c" / "lcov.info"  # for Coverage Gutters
+    c.parent.mkdir(exist_ok=True)
 
     command = [
         *gcovr_command(),
@@ -124,7 +131,7 @@ def write_report() -> None:
         "src/utils_anviks/",
         "--txt",
         "--lcov",
-        str(OUT / "lcov.info"),  # for Coverage Gutters
+        str(c),
         "--html-details",
         str(html),
     ]
@@ -152,7 +159,6 @@ def main(argv: list[str]) -> None:
         print(__doc__)
         return
 
-    pytest_args = argv if argv and not argv[0].startswith("-") else ["tests/", *argv]
     os.chdir(ROOT)  # setuptools reads ./pyproject.toml and writes relative paths
 
     try:
@@ -160,7 +166,7 @@ def main(argv: list[str]) -> None:
         build_instrumented()
 
         step("Running tests")
-        run_tests(pytest_args)
+        run_tests(argv)
 
         step("Generating report")
         write_report()
@@ -171,7 +177,7 @@ def main(argv: list[str]) -> None:
     else:
         restore_clean_build(report_failure=True)
 
-    step(f"{OUT / 'lcov.info'} written -- Coverage Gutters: 'Watch' in the status bar")
+    step(f"{OUT} written -- Coverage Gutters: 'Watch' in the status bar")
 
 
 if __name__ == "__main__":
