@@ -1,0 +1,5 @@
+---
+BasedOnStyle: WebKit
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+BreakBeforeBraces: Attach
+IndentCaseLabels: true

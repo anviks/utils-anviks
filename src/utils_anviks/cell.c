@@ -2,27 +2,29 @@
 #include <Python.h>
 #include <math.h>
 
-#define RETURN_INCREF(obj)  \
-    do {                    \
-        Py_INCREF(obj);     \
-        return obj;         \
+#define RETURN_INCREF(obj) \
+    do {                   \
+        Py_INCREF(obj);    \
+        return obj;        \
     } while (0)
 
-#define RETURN_INVALID_NEIGHBOUR                                                                    \
-    PyErr_SetString(PyExc_ValueError, "neighbour_type must be 'cardinal', 'diagonal', or 'all'");   \
+#define RETURN_INVALID_NEIGHBOUR                                                                  \
+    PyErr_SetString(PyExc_ValueError, "neighbour_type must be 'cardinal', 'diagonal', or 'all'"); \
     return NULL;
 
-static const int cardinal_offsets[4][2] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
-static const int diagonal_offsets[4][2] = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
-static const int all_offsets[8][2] = {{-1, -1}, {-1, 0}, {-1, 1}, {0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}};
+static const int cardinal_offsets[4][2] = { { -1, 0 }, { 0, 1 }, { 1, 0 }, { 0, -1 } };
+static const int diagonal_offsets[4][2] = { { -1, -1 }, { -1, 1 }, { 1, 1 }, { 1, -1 } };
+static const int all_offsets[8][2] = { { -1, -1 }, { -1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 1, 0 }, { 1, -1 }, { 0, -1 } };
 
 static PyObject* cardinal_dirs = NULL;
 static PyObject* diagonal_dirs = NULL;
 static PyObject* all_dirs = NULL;
 
 typedef struct {
+    // clang-format off
     PyObject_HEAD
     int row;
+    // clang-format on
     int column;
 } CellObject;
 
@@ -60,72 +62,72 @@ static PyObject* Cell_iter(const CellObject* self);
 static Py_hash_t Cell_hash(const CellObject* self);
 static PyObject* Cell_repr(const CellObject* self);
 
-
 static PyNumberMethods Cell_as_number = {
     .nb_add = Cell_add,
     .nb_subtract = Cell_sub,
 };
 
 static PyGetSetDef Cell_getset[] = {
-    {"row", (getter)Cell_get_row, NULL, "Get the row coordinate of this cell.", NULL},
-    {"column", (getter)Cell_get_column, NULL, "Get the column coordinate of this cell.", NULL},
-    {"up", (getter)Cell_up, NULL, "Get the cell above this cell.", NULL},
-    {"down", (getter)Cell_down, NULL, "Get the cell below this cell.", NULL},
-    {"left", (getter)Cell_left, NULL, "Get the cell to the left of this cell.", NULL},
-    {"right", (getter)Cell_right, NULL, "Get the cell to the right of this cell.", NULL},
-    {"transposed", (getter)Cell_transposed, NULL, "Get the cell with row and column swapped."},
-    {NULL}  // Sentinel
+    { "row", (getter)Cell_get_row, NULL, "Get the row coordinate of this cell.", NULL },
+    { "column", (getter)Cell_get_column, NULL, "Get the column coordinate of this cell.", NULL },
+    { "up", (getter)Cell_up, NULL, "Get the cell above this cell.", NULL },
+    { "down", (getter)Cell_down, NULL, "Get the cell below this cell.", NULL },
+    { "left", (getter)Cell_left, NULL, "Get the cell to the left of this cell.", NULL },
+    { "right", (getter)Cell_right, NULL, "Get the cell to the right of this cell.", NULL },
+    { "transposed", (getter)Cell_transposed, NULL, "Get the cell with row and column swapped." },
+    { NULL } // Sentinel
 };
 
 static PyMethodDef Cell_methods[] = {
-    {"neighbours", (PyCFunction) Cell_neighbours, METH_O, "Get the neighbours of the cell."},
-    {"is_neighbour", (PyCFunction) Cell_is_neighbour, METH_VARARGS, "Check if the cell is a neighbour of another cell."},
-    {"manhattan_distance", (PyCFunction) Cell_manhattan_distance, METH_O, "Calculate the Manhattan distance to another cell."},
-    {"euclidean_distance", (PyCFunction) Cell_euclidean_distance, METH_O, "Calculate the Euclidean distance to another cell."},
-    {"chebyshev_distance", (PyCFunction) Cell_chebyshev_distance, METH_O, "Calculate the Chebyshev distance to another cell."},
-    {"neighbour_directions", (PyCFunction) Cell_neighbour_directions, METH_VARARGS | METH_STATIC, "Get the directions of the neighbours of the cell."},
-    {"__complex__", (PyCFunction) Cell_to_complex, METH_NOARGS, "Convert the cell to a complex number."},
-    {NULL}  // Sentinel
+    { "neighbours", (PyCFunction)Cell_neighbours, METH_O, "Get the neighbours of the cell." },
+    { "is_neighbour", (PyCFunction)Cell_is_neighbour, METH_VARARGS, "Check if the cell is a neighbour of another cell." },
+    { "manhattan_distance", (PyCFunction)Cell_manhattan_distance, METH_O, "Calculate the Manhattan distance to another cell." },
+    { "euclidean_distance", (PyCFunction)Cell_euclidean_distance, METH_O, "Calculate the Euclidean distance to another cell." },
+    { "chebyshev_distance", (PyCFunction)Cell_chebyshev_distance, METH_O, "Calculate the Chebyshev distance to another cell." },
+    { "neighbour_directions", (PyCFunction)Cell_neighbour_directions, METH_VARARGS | METH_STATIC, "Get the directions of the neighbours of the cell." },
+    { "__complex__", (PyCFunction)Cell_to_complex, METH_NOARGS, "Convert the cell to a complex number." },
+    { NULL } // Sentinel
 };
 
 // Type definition
 static PyTypeObject CellType = {
+    // clang-format off
     PyVarObject_HEAD_INIT(NULL, 0)
     .tp_name = "cell.Cell",
+    // clang-format on
     .tp_doc = "Represents a location in a 2-dimensional grid.",
     .tp_basicsize = sizeof(CellObject),
     .tp_flags = Py_TPFLAGS_DEFAULT,
     .tp_new = Cell_new,
-    .tp_init = (initproc) Cell_init,
+    .tp_init = (initproc)Cell_init,
     .tp_as_number = &Cell_as_number,
     .tp_getset = Cell_getset,
     .tp_methods = Cell_methods,
-    .tp_repr = (reprfunc) Cell_repr,
+    .tp_repr = (reprfunc)Cell_repr,
     .tp_richcompare = Cell_richcompare,
-    .tp_iter = (getiterfunc) Cell_iter,
-    .tp_hash = (hashfunc) Cell_hash,
+    .tp_iter = (getiterfunc)Cell_iter,
+    .tp_hash = (hashfunc)Cell_hash,
 };
-
 
 static PyObject* create_cell(const int row, const int column) {
     CellObject* cell = PyObject_New(CellObject, &CellType);
     if (!cell) return PyErr_NoMemory();
     cell->row = row;
     cell->column = column;
-    return (PyObject*) cell;
+    return (PyObject*)cell;
 }
 
 static PyObject* Cell_new(PyTypeObject* type, PyObject* args, PyObject* kwds) {
-    CellObject* self = (CellObject*) type->tp_alloc(type, 0);
+    CellObject* self = (CellObject*)type->tp_alloc(type, 0);
     if (self != NULL) {
         self->row = 0;
         self->column = 0;
     }
-    return (PyObject*) self;
+    return (PyObject*)self;
 }
 
 static int Cell_init(CellObject* self, PyObject* args, PyObject* kwargs) {
-    static char* kwlist[] = {"row", "column", NULL};
+    static char* kwlist[] = { "row", "column", NULL };
     if (!PyArg_ParseTupleAndKeywords(args, kwargs, "ii:Cell", kwlist, &self->row, &self->column)) {
         return -1;
     }
@@ -237,8 +239,7 @@ static PyObject* Cell_neighbour_directions(PyObject* cls, PyObject* args) {
     if (!cardinal_dirs) {
         cardinal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, 0, 0, 1, 1, 0, 0, -1);
         diagonal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, -1, -1, 1, 1, 1, 1, -1);
-        all_dirs = Py_BuildValue("((ii)(ii)(ii)(ii)(ii)(ii)(ii)(ii))",
-                                 -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1, 0, -1);
+        all_dirs = Py_BuildValue("((ii)(ii)(ii)(ii)(ii)(ii)(ii)(ii))", -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1, 0, -1);
 
         if (!cardinal_dirs || !diagonal_dirs || !all_dirs) {
             Py_XDECREF(cardinal_dirs);
@@ -262,19 +263,19 @@ static PyObject* operate(PyObject* self, PyObject* other, int operation) {
         self = other;
         other = temp;
     }
-    const CellObject* cell_self = (CellObject*) self;
+    const CellObject* cell_self = (CellObject*)self;
     int other_row, other_col;
 
     if (PyComplex_Check(other) || PyLong_Check(other)) {
         const Py_complex complex_value = PyComplex_AsCComplex(other);
-        other_row = (int) complex_value.real;
-        other_col = (int) complex_value.imag;
+        other_row = (int)complex_value.real;
+        other_col = (int)complex_value.imag;
     } else if (PyTuple_Check(other)) {
         if (!PyArg_ParseTuple(other, "ii;expected tuple to have exactly 2 elements", &other_row, &other_col)) {
             return NULL;
         }
     } else if (PyObject_TypeCheck(other, &CellType)) {
-        const CellObject* other_cell = (CellObject*) other;
+        const CellObject* other_cell = (CellObject*)other;
         other_row = other_cell->row;
         other_col = other_cell->column;
     } else {
@@ -311,8 +312,8 @@ static PyObject* Cell_richcompare(PyObject* self, PyObject* other, const int op)
     if (!PyObject_TypeCheck(other, &CellType)) {
         Py_RETURN_NOTIMPLEMENTED;
     }
-    const CellObject* cell1 = (CellObject*) self;
-    const CellObject* cell2 = (CellObject*) other;
+    const CellObject* cell1 = (CellObject*)self;
+    const CellObject* cell2 = (CellObject*)other;
     int result;
 
     switch (op) {
@@ -330,7 +331,7 @@ static PyObject* Cell_richcompare(PyObject* self, PyObject* other, const int op)
 }
 
 static PyObject* Cell_to_complex(const CellObject* self) {
-    return PyComplex_FromCComplex((Py_complex){self->row, self->column});
+    return PyComplex_FromCComplex((Py_complex) { self->row, self->column });
 }
 
 static PyObject* Cell_iter(const CellObject* self) {
@@ -360,19 +361,19 @@ static PyObject* Cell_iter(const CellObject* self) {
 #define HASH_XXPRIME_1 ((Py_uhash_t)11400714785074694791ULL)
 #define HASH_XXPRIME_2 ((Py_uhash_t)14029467366897019727ULL)
 #define HASH_XXPRIME_5 ((Py_uhash_t)2870177450012600261ULL)
-#define HASH_XXROTATE(x) ((x << 31) | (x >> 33))  /* Rotate left 31 bits */
+#define HASH_XXROTATE(x) ((x << 31) | (x >> 33)) /* Rotate left 31 bits */
 #else
 #define HASH_XXPRIME_1 ((Py_uhash_t)2654435761UL)
 #define HASH_XXPRIME_2 ((Py_uhash_t)2246822519UL)
 #define HASH_XXPRIME_5 ((Py_uhash_t)374761393UL)
-#define HASH_XXROTATE(x) ((x << 13) | (x >> 19))  /* Rotate left 13 bits */
+#define HASH_XXROTATE(x) ((x << 13) | (x >> 19)) /* Rotate left 13 bits */
 #endif
 
 static int hash_int(Py_uhash_t* acc, const int number) {
     PyObject* lon = PyLong_FromLong(number);
     const Py_uhash_t hash = PyObject_Hash(lon);
     Py_DECREF(lon);
-    if (hash == (Py_uhash_t) -1) {
+    if (hash == (Py_uhash_t)-1) {
         return 1;
     }
     *acc = HASH_XXROTATE(*acc + hash * HASH_XXPRIME_2) * HASH_XXPRIME_1;
@@ -387,7 +388,7 @@ static Py_hash_t Cell_hash(const CellObject* self) {
 
     acc += 2 ^ (HASH_XXPRIME_5 ^ 3527539UL);
 
-    if (acc == (Py_uhash_t) -1) {
+    if (acc == (Py_uhash_t)-1) {
         return 1546275796;
     }
 
@@ -421,7 +422,7 @@ PyMODINIT_FUNC PyInit_cell(void) {
         return NULL;
     }
     Py_INCREF(&CellType);
-    if (PyModule_AddObject(m, "Cell", (PyObject*) &CellType) < 0) {
+    if (PyModule_AddObject(m, "Cell", (PyObject*)&CellType) < 0) {
         Py_DECREF(&CellType);
         Py_DECREF(m);
         return NULL;
