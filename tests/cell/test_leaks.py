@@ -150,6 +150,7 @@ def test_arithmetic():
         a - b
         a + (1, 1)
         a + 1j
+        -a
 
 
 @pytest.mark.limit_leaks("1 KB")
