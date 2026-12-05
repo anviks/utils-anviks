@@ -37,6 +37,7 @@ static PyObject* Cell_up(const CellObject* self, void* closure);
 static PyObject* Cell_down(const CellObject* self, void* closure);
 static PyObject* Cell_left(const CellObject* self, void* closure);
 static PyObject* Cell_right(const CellObject* self, void* closure);
+static PyObject* Cell_transposed(const CellObject* self, void* closure);
 
 // Instance methods
 static PyObject* Cell_neighbours(const CellObject* self, PyObject* neighbour_type);
@@ -72,6 +73,7 @@ static PyGetSetDef Cell_getset[] = {
     {"down", (getter)Cell_down, NULL, "Get the cell below this cell.", NULL},
     {"left", (getter)Cell_left, NULL, "Get the cell to the left of this cell.", NULL},
     {"right", (getter)Cell_right, NULL, "Get the cell to the right of this cell.", NULL},
+    {"transposed", (getter)Cell_transposed, NULL, "Get the cell with row and column swapped."},
     {NULL}  // Sentinel
 };
 
@@ -152,6 +154,10 @@ static PyObject* Cell_left(const CellObject* self, void* closure) {
 
 static PyObject* Cell_right(const CellObject* self, void* closure) {
     return create_cell(self->row, self->column + 1);
+}
+
+static PyObject* Cell_transposed(const CellObject* self, void* closure) {
+    return create_cell(self->column, self->row);
 }
 
 static PyObject* create_neighbours_tuple(const CellObject* self, const int neighbor_offsets[][2], const int size) {
