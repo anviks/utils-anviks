@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Free-threaded (PEP 703) support - the extension now uses multi-phase initialisation and declares
 `Py_mod_gil = Py_MOD_GIL_NOT_USED`, so importing it no longer re-enables the GIL on a free-threaded
 interpreter.
+- A source distribution is published alongside the wheels, so platforms without a prebuilt wheel
+can install by compiling from source.
 
 ### Fixed
 - Memory leaks in `Cell_iter` (`Cell.__iter__`) and `hash_int` (used by `Cell.__hash__`) functions

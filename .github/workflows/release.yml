@@ -5,37 +5,84 @@ on:
     tags:
       - 'v*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
+  check-version:
+    name: Check tag against project metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Verify tag matches pyproject version and CHANGELOG entry
+        run: |
+          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+          PROJECT_VERSION=$(uv run --no-project --python 3.11 python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          echo "tag: $TAG_VERSION / pyproject: $PROJECT_VERSION"
+          if [ "$TAG_VERSION" != "$PROJECT_VERSION" ]; then
+            echo "::error::Tag v$TAG_VERSION does not match pyproject.toml version $PROJECT_VERSION"
+            exit 1
+          fi
+          ./scripts/changelog.py "$TAG_VERSION" > /dev/null
+
+  build-sdist:
+    name: Build sdist
+    needs: check-version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Build sdist
+        run: uv build --sdist --out-dir dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-sdist
+          path: dist/*.tar.gz
+
   build-wheels:
+    name: Build wheels on ${{ matrix.os }}
+    needs: check-version
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os:
+          - ubuntu-latest     # manylinux/musllinux x86_64
+          - ubuntu-24.04-arm  # manylinux/musllinux aarch64
+          - windows-latest    # win_amd64
+          - macos-latest      # macOS arm64 + cross-compiled x86_64
     runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v3
-        with:
-          python-version: "3.13"
-
-      - name: Install build dependencies
-        run: |
-          pip install cibuildwheel
+        uses: actions/checkout@v7
 
       - name: Build wheels with cibuildwheel
-        run: cibuildwheel --output-dir wheelhouse
+        uses: pypa/cibuildwheel@v4.3.5
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: wheel-artifact-${{ matrix.os }}
-          path: wheelhouse/
+          name: dist-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
 
   release-package:
-    needs: build-wheels
+    name: Publish to PyPI and GitHub
+    needs: [build-sdist, build-wheels]
     runs-on: ubuntu-latest
 
     permissions:
@@ -44,36 +91,42 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
-      - name: Merge artifacts
-        uses: actions/upload-artifact/merge@v4
+      - name: Download all distributions
+        uses: actions/download-artifact@v8
         with:
-          name: all-wheels
-          pattern: wheel-artifact-*
-
-      - name: Download built wheels
-        uses: actions/download-artifact@v4
-        with:
-          name: all-wheels
+          pattern: dist-*
+          merge-multiple: true
           path: dist/
+
+      - name: Check distributions
+        run: |
+          ls -l dist/
+          ls dist/*.tar.gz >/dev/null 2>&1 || { echo "::error::no sdist in dist/"; exit 1; }
+          ls dist/*.whl    >/dev/null 2>&1 || { echo "::error::no wheels in dist/"; exit 1; }
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
 
-      - name: Extract latest changelog entry (without version header)
-        run: |
-          awk '/^## \[/{if (p) exit; p=1; next} p' CHANGELOG.md > latest_changelog.md
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
 
       - name: Extract version from tag
         run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_ENV
 
+      - name: Extract the changelog entry for this version
+        run: ./scripts/changelog.py "$VERSION" > latest_changelog.md
+
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/*.whl
             dist/*.tar.gz
+          fail_on_unmatched_files: true
           tag_name: ${{ github.ref_name }}
           name: ${{ env.VERSION }}
           body_path: "latest_changelog.md"
