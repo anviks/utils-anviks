@@ -11,9 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `transposed` property to `Cell` class to get a Cell object with row and column swapped.
 - Negation function to cells (`Cell.__neg__`).
+- Free-threaded (PEP 703) support - the extension now uses multi-phase initialisation and declares
+`Py_mod_gil = Py_MOD_GIL_NOT_USED`, so importing it no longer re-enables the GIL on a free-threaded
+interpreter.
 
 ### Fixed
 - Memory leaks in `Cell_iter` (`Cell.__iter__`) and `hash_int` (used by `Cell.__hash__`) functions
+- Data race in `Cell.neighbour_directions`, which lazily built its cached tuples. They are now built once during module initialisation.
 
 
 ## [3.0.0] - 2025-10-13

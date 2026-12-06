@@ -251,22 +251,6 @@ static PyObject* Cell_neighbour_directions(PyObject* cls, PyObject* args) {
     char* neighbour_type_str;
     if (!PyArg_ParseTuple(args, "s:neighbour_directions", &neighbour_type_str)) return NULL;
 
-    if (!cardinal_dirs) {
-        cardinal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, 0, 0, 1, 1, 0, 0, -1);
-        diagonal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, -1, -1, 1, 1, 1, 1, -1);
-        all_dirs = Py_BuildValue(
-            "((ii)(ii)(ii)(ii)(ii)(ii)(ii)(ii))", -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1, 0,
-            -1
-        );
-
-        if (!cardinal_dirs || !diagonal_dirs || !all_dirs) {
-            Py_XDECREF(cardinal_dirs);
-            Py_XDECREF(diagonal_dirs);
-            Py_XDECREF(all_dirs);
-            return PyErr_NoMemory();
-        }
-    }
-
     if (strcmp(neighbour_type_str, "cardinal") == 0) RETURN_INCREF(cardinal_dirs);
     if (strcmp(neighbour_type_str, "diagonal") == 0) RETURN_INCREF(diagonal_dirs);
     if (strcmp(neighbour_type_str, "all") == 0) RETURN_INCREF(all_dirs);
@@ -425,33 +409,56 @@ static PyObject* Cell_repr(const CellObject* self) {
     return PyUnicode_FromFormat("Cell(row=%d, column=%d)", self->row, self->column);
 }
 
+static int init_direction_tuples(void) {
+    if (cardinal_dirs) return 0; // Already built by an earlier import.
+
+    cardinal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, 0, 0, 1, 1, 0, 0, -1);
+    diagonal_dirs = Py_BuildValue("((ii)(ii)(ii)(ii))", -1, -1, -1, 1, 1, 1, 1, -1);
+    all_dirs = Py_BuildValue(
+        "((ii)(ii)(ii)(ii)(ii)(ii)(ii)(ii))", -1, -1, -1, 0, -1, 1, 0, 1, 1, 1, 1, 0, 1, -1, 0, -1
+    );
+
+    if (!cardinal_dirs || !diagonal_dirs || !all_dirs) {
+        Py_CLEAR(cardinal_dirs);
+        Py_CLEAR(diagonal_dirs);
+        Py_CLEAR(all_dirs);
+        return -1;
+    }
+    return 0;
+}
+
+static int cell_exec(PyObject* m) {
+    if (PyType_Ready(&CellType) < 0) return -1;
+    if (init_direction_tuples() < 0) return -1;
+    return PyModule_AddObjectRef(m, "Cell", (PyObject*)&CellType);
+}
+
+static PyModuleDef_Slot cell_slots[]
+    = { { Py_mod_exec, (void*)cell_exec },
+#if PY_VERSION_HEX >= 0x030C0000 // 3.12
+        // The Cell type and the direction tuples are process-wide statics, so there
+        // is no per-interpreter isolation on offer.
+        { Py_mod_multiple_interpreters, Py_MOD_MULTIPLE_INTERPRETERS_NOT_SUPPORTED },
+#endif
+#if PY_VERSION_HEX >= 0x030D0000 // 3.13
+        // Cells are immutable, and the direction tuples are built here before
+        // anything can reach them, so no state in this module needs the GIL.
+        { Py_mod_gil, Py_MOD_GIL_NOT_USED },
+#endif
+        { 0, NULL } };
+
 // Module definition
 static PyModuleDef cellmodule = {
     .m_base = PyModuleDef_HEAD_INIT,
     .m_name = "cell",
     .m_doc = "Module containing the Cell class.",
-    .m_size = -1,
+    .m_size = 0,
     .m_methods = NULL,
-    .m_slots = NULL,
+    .m_slots = cell_slots,
     .m_traverse = NULL,
     .m_clear = NULL,
     .m_free = NULL,
 };
 
 // Module initialization
-PyMODINIT_FUNC PyInit_cell(void) {
-    if (PyType_Ready(&CellType) < 0) {
-        return NULL;
-    }
-    PyObject* m = PyModule_Create(&cellmodule);
-    if (m == NULL) {
-        return NULL;
-    }
-    Py_INCREF(&CellType);
-    if (PyModule_AddObject(m, "Cell", (PyObject*)&CellType) < 0) {
-        Py_DECREF(&CellType);
-        Py_DECREF(m);
-        return NULL;
-    }
-    return m;
-}
+PyMODINIT_FUNC PyInit_cell(void) { return PyModuleDef_Init(&cellmodule); }
