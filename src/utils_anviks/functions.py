@@ -61,29 +61,3 @@ def parse_file_content(filepath, separators, converter=None):
         file_content = file.read()
 
     return parse_string(file_content, separators, converter)
-
-
-def b64encode(text, times_to_encode=1):
-    """
-    Encode the given text using base64 encoding.
-    :param text: The text to encode.
-    :param times_to_encode: The number of times to encode the text.
-    :return: The encoded text.
-    """
-    for _ in range(times_to_encode):
-        text = base64.b64encode(text.encode("utf-8")).decode("utf-8")
-
-    return text
-
-
-def b64decode(text, times_to_decode=1):
-    """
-    Decode the given text using base64 encoding.
-    :param text: The text to decode.
-    :param times_to_decode: The number of times to decode the text.
-    :return: The decoded text.
-    """
-    for _ in range(times_to_decode):
-        text = base64.b64decode(text).decode("utf-8")
-
-    return text

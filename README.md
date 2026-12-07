@@ -11,8 +11,6 @@ Useful decorators and functions for everyday Python programming.
 ### Functions:
 - `parse_string` splits a string by separators and applies the provided converter to each substring.
 - `parse_file_content` same as `parse_string`, but parses file content instead of a string.
-- `b64encode` encodes a string to a base64 string a specified number of times.
-- `b64decode` decodes a base64 string a specified number of times.
 - `tm_snapshot_to_string` builds a readable string from the given `tracemalloc` snapshot.
 
 ### Classes:
@@ -30,7 +28,7 @@ pip install utils-anviks
 ```python
 import time
 import tracemalloc
-from utils_anviks import stopwatch, catch, enforce_types, parse_string, parse_file_content, b64encode, b64decode, \
+from utils_anviks import stopwatch, catch, enforce_types, parse_string, parse_file_content, \
     tm_snapshot_to_string, CaptureMalloc, Grid, Cell
 
 
@@ -55,9 +53,6 @@ baz('string')  # Raises TypeError
 
 print(parse_string('111,222,333\n64,59,13', ('\n', ','), int))  # [[111, 222, 333], [64, 59, 13]]
 print(parse_file_content('file.txt', ('\n', ','), int))  # Same as above, but reads from a file
-
-print(b64encode('string', 3))  # 'WXpOU2VXRlhOVzQ9'
-print(b64decode('WXpOU2VXRlhOVzQ9', 3))  # 'string'
 
 tracemalloc.start()
 arr1 = [i for i in range(100_000)]  # Arbitrarily chosen memory allocation
