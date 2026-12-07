@@ -41,6 +41,8 @@ static PyObject* Cell_down(const CellObject* self, void* closure);
 static PyObject* Cell_left(const CellObject* self, void* closure);
 static PyObject* Cell_right(const CellObject* self, void* closure);
 static PyObject* Cell_transposed(const CellObject* self, void* closure);
+static PyObject* Cell_rotated_left(const CellObject* self, void* closure);
+static PyObject* Cell_rotated_right(const CellObject* self, void* closure);
 
 // Instance methods
 static PyObject* Cell_neighbours(const CellObject* self, PyObject* neighbour_type);
@@ -71,30 +73,40 @@ static PyNumberMethods Cell_as_number = {
 };
 
 static PyGetSetDef Cell_getset[] = {
-    { "row", (getter)Cell_get_row, NULL, "Get the row coordinate of this cell.", NULL },
-    { "column", (getter)Cell_get_column, NULL, "Get the column coordinate of this cell.", NULL },
-    { "up", (getter)Cell_up, NULL, "Get the cell above this cell.", NULL },
-    { "down", (getter)Cell_down, NULL, "Get the cell below this cell.", NULL },
-    { "left", (getter)Cell_left, NULL, "Get the cell to the left of this cell.", NULL },
-    { "right", (getter)Cell_right, NULL, "Get the cell to the right of this cell.", NULL },
-    { "transposed", (getter)Cell_transposed, NULL, "Get the cell with row and column swapped." },
+    { "row", (getter)Cell_get_row, NULL, "The row coordinate of this cell.", NULL },
+    { "column", (getter)Cell_get_column, NULL, "The column coordinate of this cell.", NULL },
+    { "up", (getter)Cell_up, NULL, "The cell above this cell.", NULL },
+    { "down", (getter)Cell_down, NULL, "The cell below this cell.", NULL },
+    { "left", (getter)Cell_left, NULL, "The cell to the left of this cell.", NULL },
+    { "right", (getter)Cell_right, NULL, "The cell to the right of this cell.", NULL },
+    { "transposed", (getter)Cell_transposed, NULL, "This cell with its row and column swapped.",
+      NULL },
+    { "rotated_left", (getter)Cell_rotated_left, NULL,
+      "This cell treated as a direction, rotated 90 degrees left. Equivalent to multiplying "
+      "complex(cell) by 1j.",
+      NULL },
+    { "rotated_right", (getter)Cell_rotated_right, NULL,
+      "This cell treated as a direction, rotated 90 degrees right. Equivalent to multiplying "
+      "complex(cell) by -1j.",
+      NULL },
     { NULL } // Sentinel
 };
 
 static PyMethodDef Cell_methods[] = {
-    { "neighbours", (PyCFunction)Cell_neighbours, METH_O, "Get the neighbours of the cell." },
+    { "neighbours", (PyCFunction)Cell_neighbours, METH_O, "Get the neighbours of this cell." },
     { "is_neighbour", (PyCFunction)Cell_is_neighbour, METH_VARARGS,
-      "Check if the cell is a neighbour of another cell." },
+      "Check if the other cell is a neighbour of this cell." },
     { "manhattan_distance", (PyCFunction)Cell_manhattan_distance, METH_O,
-      "Calculate the Manhattan distance to another cell." },
+      "Calculate the Manhattan distance between this cell and another cell." },
     { "euclidean_distance", (PyCFunction)Cell_euclidean_distance, METH_O,
-      "Calculate the Euclidean distance to another cell." },
+      "Calculate the Euclidean distance between this cell and another cell." },
     { "chebyshev_distance", (PyCFunction)Cell_chebyshev_distance, METH_O,
-      "Calculate the Chebyshev distance to another cell." },
+      "Calculate the Chebyshev distance between this cell and another cell." },
     { "neighbour_directions", (PyCFunction)Cell_neighbour_directions, METH_VARARGS | METH_STATIC,
-      "Get the directions of the neighbours of the cell." },
+      "Get the relative directions of a cell's neighbours." },
     { "__complex__", (PyCFunction)Cell_to_complex, METH_NOARGS,
-      "Convert the cell to a complex number." },
+      "Convert this cell to a complex number, mapping row to the real part and column to the "
+      "imaginary part." },
     { NULL } // Sentinel
 };
 
@@ -169,6 +181,14 @@ static PyObject* Cell_right(const CellObject* self, void* closure) {
 
 static PyObject* Cell_transposed(const CellObject* self, void* closure) {
     return create_cell(self->column, self->row);
+}
+
+static PyObject* Cell_rotated_left(const CellObject* self, void* closure) {
+    return create_cell(-self->column, self->row);
+}
+
+static PyObject* Cell_rotated_right(const CellObject* self, void* closure) {
+    return create_cell(self->column, -self->row);
 }
 
 static PyObject* create_neighbours_tuple(
