@@ -59,14 +59,14 @@ class Grid(Generic[T]):
     def find_first(self, value: T) -> Cell | None:
         return next(self.find(value), None)
 
-    def transpose(self) -> "Grid[T]":
+    def transposed(self) -> "Grid[T]":
         return Grid([list(col) for col in zip(*self.grid)])
 
-    def rotate_clockwise(self) -> "Grid[T]":
-        return Grid([list(col) for col in zip(*self.grid[::-1])])
-
-    def rotate_counter_clockwise(self) -> "Grid[T]":
+    def rotated_left(self) -> "Grid[T]":
         return Grid([list(col) for col in zip(*self.grid)][::-1])
+
+    def rotated_right(self) -> "Grid[T]":
+        return Grid([list(col) for col in zip(*self.grid[::-1])])
 
     def neighbours(
         self, cell: Cell, neighbour_type: Literal["cardinal", "diagonal", "all"]
