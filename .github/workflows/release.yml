@@ -31,10 +31,14 @@ jobs:
             exit 1
           fi
           ./scripts/changelog.py "$TAG_VERSION" > /dev/null
+  
+  test:
+    name: Tests
+    uses: ./.github/workflows/python-ci.yml
 
   build-sdist:
     name: Build sdist
-    needs: check-version
+    needs: [check-version, test]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -56,7 +60,7 @@ jobs:
 
   build-wheels:
     name: Build wheels on ${{ matrix.os }}
-    needs: check-version
+    needs: [check-version, test]
     strategy:
       fail-fast: false
       matrix:
