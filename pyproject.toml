@@ -26,6 +26,7 @@ classifiers = [
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.168.5",
     "pytest",
     "pytest-cov",
     "pytest-memray>=1.11.0 ; sys_platform != 'win32'",
