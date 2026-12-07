@@ -42,7 +42,7 @@ class Grid(Generic[T]):
 
     @property
     def rows(self):
-        return self.grid
+        return [row[:] for row in self.grid]
 
     @property
     def columns(self):
