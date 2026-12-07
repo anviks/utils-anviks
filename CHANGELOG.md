@@ -2,8 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+This project does **not** follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Version numbers do not encode compatibility, and breaking changes may land in any release,
+usually without a deprecation period. Read the `Changed` and `Removed` sections before upgrading.
+
+
+## [3.2.0] - 2026-12-08
+
+### Added
+- `rotated_left` and `rotated_right` properties to `Cell` class to treat a cell as a direction and rotate it either left or right.
+
+### Changed
+- Renamed `Grid.transpose`, `Grid.rotate_clockwise` and `Grid.rotate_counter_clockwise` to
+`Grid.transposed`, `Grid.rotated_right` and `Grid.rotated_left` respectively, to match the participle
+naming used by the equivalent `Cell` properties. The behaviour is unchanged - they still return a new
+`Grid` instead of mutating in place.
+- `Grid.rows` now returns a copy of the grid, like `Grid.columns` already did. Mutating the returned
+list no longer modifies the grid.
+- Reworded the `Cell` docstrings for consistency.
+
+### Removed
+- `b64encode` and `b64decode` functions. They were thin wrappers around `base64` and had little to no use.
 
 
 ## [3.1.0] - 2026-12-07
