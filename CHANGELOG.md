@@ -9,6 +9,12 @@ Version numbers do not encode compatibility, and breaking changes may land in an
 usually without a deprecation period. Read the `Changed` and `Removed` sections before upgrading.
 
 
+## [3.2.1] - 2026-12-08
+
+### Fixed
+- `Grid.get` method's types for `default` parameter and returned value.
+
+
 ## [3.2.0] - 2026-12-08
 
 ### Added

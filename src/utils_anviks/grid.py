@@ -106,7 +106,7 @@ class Grid(Generic[T]):
     def join_to_str(self, column_sep: str = "", row_sep: str = "\n") -> str:
         return row_sep.join(column_sep.join(map(str, row)) for row in self.grid)
 
-    def get(self, cell: Index2D, default: T = None) -> T:
+    def get(self, cell: Index2D, default: T | None = None) -> T | None:
         if cell in self:
             return self[cell]
         return default
